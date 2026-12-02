@@ -1,0 +1,12 @@
+diff --git a/main.lua b/main.lua
+index 7fc2d45..d32eed3 100644
+--- a/main.lua
++++ b/main.lua
+@@ -31,6 +31,7 @@ require "card_character"
+ require "engine/particles"
+ require "engine/text"
+ require "challenges"
++require "autobattle/init" -- мод "Автобой / Ассистент"
+ 
+ math.randomseed( G.SEED )
+ 

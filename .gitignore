@@ -1,0 +1,8 @@
+# Служебные и временные файлы
+stuff for ru loc/
+*.log
+
+# Редакторы и ОС
+.vscode/*.log
+Thumbs.db
+.DS_Store

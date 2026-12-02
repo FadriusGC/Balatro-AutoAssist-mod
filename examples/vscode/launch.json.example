@@ -1,0 +1,18 @@
+{
+    // Пример конфигурации запуска из VS Code. Нужно расширение для отладки Lua под LÖVE
+    // (тип lua-local). Скопируйте файл в .vscode/launch.json в папке игры
+    // и поменяйте путь к love.exe на свой.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "lua-local",
+            "request": "launch",
+            "name": "Balatro (LÖVE)",
+            "program": {
+                "command": "C:/путь/к/love.exe"
+            },
+            "args": ["."],
+            "scriptRoots": ["."]
+        }
+    ]
+}
