@@ -1,10 +1,10 @@
 -- Определение покерной комбинации и упрощённая оценка очков.
 -- Чистая логика: работает с простыми таблицами карт {rank, suit, chips, debuffed}
--- и не знает про игру (см. ADR-002, ADR-003).
+-- и не знает про игру. Эффекты джокеров и усиления карт не учитываются.
 
 local HandEval = {}
 
--- Значения по умолчанию, если игра не передала свои (1-й уровень комбинаций).
+-- Значения комбинаций на первом уровне, если игра не передала свои.
 HandEval.DEFAULT_VALUES = {
     ["High Card"]       = { chips = 5,   mult = 1 },
     ["Pair"]            = { chips = 10,  mult = 2 },
@@ -20,7 +20,7 @@ HandEval.DEFAULT_VALUES = {
     ["Flush Five"]      = { chips = 160, mult = 16 },
 }
 
--- Комбинации от слабой к сильной (порядок как в игре).
+-- Комбинации от слабой к сильной, в порядке игры.
 HandEval.ORDER = {
     "High Card", "Pair", "Two Pair", "Three of a Kind", "Straight", "Flush", "Full House",
     "Four of a Kind", "Straight Flush", "Five of a Kind", "Flush House", "Flush Five",
@@ -28,7 +28,7 @@ HandEval.ORDER = {
 local tier_of = {}
 for i, name in ipairs(HandEval.ORDER) do tier_of[name] = i end
 
--- Ранг комбинации по силе: 1 у старшей карты, 12 у "Flush Five".
+-- Сила комбинации: 1 у старшей карты, 12 у "Flush Five".
 function HandEval.tier(name) return tier_of[name] end
 
 -- Разбить карты на группы одного ранга: сначала крупные, при равенстве старший ранг.
@@ -50,6 +50,7 @@ local function group_by_rank(cards)
     return groups
 end
 
+-- Флеш возможен только из пяти карт одной масти.
 local function is_flush(cards)
     if #cards ~= 5 then return false end
     for i = 2, 5 do
@@ -58,7 +59,7 @@ local function is_flush(cards)
     return true
 end
 
--- Пять разных рангов подряд. Туз (14) может стоять и в начале: A-2-3-4-5.
+-- Стрит это пять разных рангов подряд, туз (14) может стоять и в начале: A-2-3-4-5.
 local function is_straight(groups)
     if #groups ~= 5 then return false end
     local high, low = groups[1].rank, groups[5].rank
@@ -66,7 +67,8 @@ local function is_straight(groups)
     return high == 14 and groups[2].rank == 5 and low == 2
 end
 
--- Определить комбинацию. Возвращает название (как в игре) и список очковых карт.
+-- Определить комбинацию. Возвращает название (как в игре) и список очковых карт,
+-- то есть тех, что входят в комбинацию и приносят фишки.
 function HandEval.classify(cards)
     local groups = group_by_rank(cards)
     local top = groups[1]
@@ -95,8 +97,8 @@ function HandEval.classify(cards)
     return "High Card", { top.cards[1] }
 end
 
--- Оценка очков набора карт: (фишки комбинации + фишки очковых карт) * множитель.
--- values: таблица {название = {chips, mult}} из игры; если нет, берутся значения по умолчанию.
+-- Оценка набора карт: (фишки комбинации + фишки очковых карт) * множитель комбинации.
+-- values это таблица {название = {chips, mult}} из игры, без неё берутся значения по умолчанию.
 -- Возвращает очки, название комбинации и очковые карты.
 function HandEval.score(cards, values)
     local name, scoring = HandEval.classify(cards)

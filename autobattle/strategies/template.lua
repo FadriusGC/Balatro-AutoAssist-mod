@@ -1,5 +1,5 @@
--- Каркас стратегий (шаблон "Шаблонный метод").
--- Общий порядок хода одинаков у всех стратегий, различается только одно звено:
+-- Каркас стратегий (паттерн "Шаблонный метод").
+-- Общий порядок хода одинаков у всех стратегий со сбросами, различается только одно звено:
 -- какие карты сбросить, чтобы приблизиться к своей цели.
 --
 -- Порядок хода:
@@ -8,15 +8,16 @@
 --   3. Иначе спросить у конкретной стратегии, какие карты сбросить (plan_discard).
 --   4. Если стратегия ничего не предложила, сыграть лучший розыгрыш.
 --
--- Стратегия описывается таблицей {id, name, plan_discard(snapshot, best) -> индексы или nil}.
+-- Стратегия описывается таблицей {id, name, plan_discard(snapshot, best) -> номера карт или nil}.
 
 local Registry = require "autobattle/strategies/registry"
 local Search   = require "autobattle/core/search"
 
 local Template = {}
 
--- Номера карт (из snapshot.cards), которых нет в множестве keep, от самых дешёвых.
--- Берётся не больше limit штук. keep: таблица {[номер] = true}.
+-- Номера карт (из snapshot.cards), которых нет в множестве keep, начиная с самых дешёвых.
+-- Берётся не больше limit штук (по умолчанию максимум выделяемых карт).
+-- keep это таблица {[номер] = true}.
 function Template.cheapest_outside(snapshot, keep, limit)
     local rest = {}
     for _, card in ipairs(snapshot.cards) do
@@ -33,14 +34,14 @@ function Template.cheapest_outside(snapshot, keep, limit)
     return result
 end
 
--- Превратить список очковых карт лучшего розыгрыша в множество номеров.
+-- Превратить список карт в множество их номеров.
 function Template.indices_set(list)
     local set = {}
     for _, index in ipairs(list) do set[index] = true end
     return set
 end
 
--- Создать стратегию по описанию и зарегистрировать её.
+-- Создать стратегию по описанию и зарегистрировать её в реестре.
 function Template.define(def)
     assert(def.plan_discard, "нужна функция plan_discard")
     Registry.register({

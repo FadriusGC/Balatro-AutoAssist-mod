@@ -1,5 +1,5 @@
--- Индикатор режима в правом верхнем углу во время забега:
---   "Режим: Авто | Максимум очков"  или  "Mode: Assist | Around suit".
+-- Индикатор режима в правом верхнем углу во время забега, например
+-- "Режим: Авто | Максимум очков" или "Mode: Assist | Around suit".
 -- Следит за настройками каждый кадр и пересоздаёт плашку только при изменении.
 
 local Config = require "autobattle/config"
@@ -7,13 +7,15 @@ local Texts  = require "autobattle/texts"
 
 local Hud = { box = nil, key = nil }
 
+-- Убрать плашку, если она есть и игра не успела удалить её сама.
 local function remove()
     if Hud.box and not Hud.box.REMOVED then Hud.box:remove() end
     Hud.box, Hud.key = nil, nil
 end
 
--- Плашка: цветная рамка по режиму (оранжевая у автобоя, синяя у ассистента),
--- внутри тёмный фон, подпись приглушённым цветом, режим цветом рамки, стратегия белым.
+-- Создать плашку. Рамка окрашена по режиму (оранжевая у автобоя, синяя у ассистента),
+-- внутри тёмный фон, подпись приглушённая, режим цвета рамки, стратегия белая.
+-- Плашка привязана к верхнему правому углу экрана, выше панелей джокеров и расходников.
 local function create(key, label, mode_name, strategy_name)
     local accent = Config.mode == "auto" and G.C.ORANGE or G.C.BLUE
     local function text(value, colour)
@@ -33,12 +35,13 @@ local function create(key, label, mode_name, strategy_name)
                 }},
             }},
         }},
-        -- Верхний правый угол экрана, выше панелей джокеров и расходников.
         config = {align = "tri", offset = {x = 0.1, y = -0.55}, major = G.ROOM_ATTACH, bond = "Weak"},
     }
     Hud.box.states.collide.can = false
 end
 
+-- Вызывается каждый кадр. Игра сама удаляет все объекты забега при его завершении,
+-- поэтому удалённая плашка создаётся заново при следующем забеге.
 function Hud.update(dt)
     local label, mode_name, strategy_name
     if G and G.STAGE == G.STAGES.RUN and G.GAME then
@@ -46,7 +49,6 @@ function Hud.update(dt)
     end
     local key = label and (Config.mode .. "|" .. label .. mode_name .. strategy_name) or nil
 
-    -- Игра сама удаляет все объекты забега при его завершении: тогда создаём индикатор заново.
     if Hud.box and Hud.box.REMOVED then Hud.box, Hud.key = nil, nil end
 
     if key == Hud.key then return end

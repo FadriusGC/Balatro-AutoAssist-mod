@@ -1,5 +1,6 @@
 -- Стратегия "Вокруг рангов": собирает пары, тройки и каре.
--- Оставляет карты, у которых есть пара по рангу, остальные сбрасывает.
+-- Оставляет карты, у которых в руке есть пара по рангу, остальные сбрасывает.
+-- Если лучший розыгрыш уже тройка или сильнее, сбрасывать не нужно.
 
 local Template = require "autobattle/strategies/template"
 local HandEval = require "autobattle/core/hand_eval"
@@ -8,7 +9,6 @@ Template.define({
     id = "ranks",
     name = "Вокруг рангов",
     plan_discard = function(snapshot, best)
-        -- Тройка и сильнее уже достаточно, сбрасывать не будем.
         if HandEval.tier(best.name) >= HandEval.tier("Three of a Kind") then return nil end
 
         local count = {}

@@ -1,10 +1,10 @@
--- Перебор наборов карт. Чистая функция, не зависит от игры.
+-- Перебор наборов карт. Чистая логика, не зависит от игры.
 
 local Combos = {}
 
--- Вызывает visit(indices) для каждого набора из min_size..max_size номеров карт
--- среди 1..count. Номера в наборе идут по возрастанию.
--- Если visit вернёт true, перебор прекращается досрочно.
+-- Вызывает visit(indices) для каждого набора из min_size..max_size номеров карт среди
+-- 1..count, номера в наборе идут по возрастанию. Набор передаётся копией, поэтому
+-- его можно сохранять. Если visit вернёт true, перебор прекращается досрочно.
 function Combos.each(count, min_size, max_size, visit)
     local current = {}
     local stop = false
@@ -12,7 +12,6 @@ function Combos.each(count, min_size, max_size, visit)
     local function build(start, size)
         if stop then return end
         if size >= min_size then
-            -- Передаём копию, чтобы вызывающий мог сохранить набор.
             local copy = {}
             for i = 1, size do copy[i] = current[i] end
             if visit(copy) then stop = true; return end

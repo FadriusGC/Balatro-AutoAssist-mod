@@ -1,5 +1,7 @@
 -- Стратегия "Вокруг масти": собирает флеш.
--- Выбирает самую частую масть в руке и сбрасывает карты других мастей.
+-- Выбирает самую частую масть в руке (при равенстве ту, где больше фишек) и сбрасывает
+-- карты других мастей. Не гонится за флешем, если нужной масти меньше трёх карт,
+-- а при пяти и более флеш уже собран и его найдёт перебор.
 
 local Template = require "autobattle/strategies/template"
 local HandEval = require "autobattle/core/hand_eval"
@@ -8,10 +10,8 @@ Template.define({
     id = "suit",
     name = "Вокруг масти",
     plan_discard = function(snapshot, best)
-        -- Уже есть флеш или сильнее: сбрасывать нечего.
         if HandEval.tier(best.name) >= HandEval.tier("Flush") then return nil end
 
-        -- Считаем карты каждой масти, при равенстве выигрывает масть с большей суммой фишек.
         local count, sum = {}, {}
         for _, card in ipairs(snapshot.cards) do
             count[card.suit] = (count[card.suit] or 0) + 1
@@ -24,9 +24,6 @@ Template.define({
                 target = suit
             end
         end
-
-        -- Меньше трёх карт масти: гнаться за флешем бессмысленно.
-        -- Пять и больше: флеш уже собран, его найдёт перебор.
         if not target or count[target] < 3 or count[target] >= 5 then return nil end
 
         local keep = {}

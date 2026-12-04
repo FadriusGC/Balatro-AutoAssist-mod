@@ -1,6 +1,6 @@
 -- Режим ассистента: подсказывает ходы, но решение остаётся за игроком.
 -- На каждую новую раздачу один раз выделяет рекомендуемые карты и показывает подсказку.
--- Игрок может изменить выделение: пока раздача та же, ассистент не вмешивается.
+-- Пока раздача та же, ассистент не вмешивается, поэтому игрок может менять выделение.
 
 local Config  = require "autobattle/config"
 local Adapter = require "autobattle/adapter"
@@ -9,6 +9,7 @@ local Bus     = require "autobattle/bus"
 
 local Assistant = { last_key = nil }
 
+-- Вызывается каждый кадр. Вне хода игрока и вне режима ассистента подсказка убирается.
 function Assistant.update(dt)
     if Config.mode ~= "assistant" then
         Assistant.last_key = nil
@@ -16,7 +17,6 @@ function Assistant.update(dt)
         return
     end
 
-    -- Вне хода игрока подсказка не нужна.
     if not G or not G.STATES or G.STATE ~= G.STATES.SELECTING_HAND then
         Assistant.last_key = nil
         Adapter.hide_hint()
