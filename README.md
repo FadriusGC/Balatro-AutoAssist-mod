@@ -10,13 +10,13 @@
 
 **Выбор режима и стратегий при запуске забега**
 
-<img width="1334" height="758" alt="BalatroModModes" src="https://github.com/user-attachments/assets/4567a804-3a5c-48e4-be32-5e5d854caea1" />
+<img width="692" height="394" alt="BalatroModModes" src="https://github.com/user-attachments/assets/4567a804-3a5c-48e4-be32-5e5d854caea1" />
 
 В моде доступно 5 стратегий, четыре из которых представляют разную логику плюс базовая с игрой старших карт для сравнения. Режим и стратегия выбираются отдельным окном, оформленным в стиле игры.
 
 **Автобой**
 
-<img width="1317" height="749" alt="BalatroAutoBattle" src="https://github.com/user-attachments/assets/713e5a94-14e1-43d5-876f-4371bf680439" />
+<img width="692" height="394" alt="BalatroAutoBattle" src="https://github.com/user-attachments/assets/713e5a94-14e1-43d5-876f-4371bf680439" />
 
 В бою сам выбирает карты, играет руки и сбрасывает ненужные, пока блайнд не будет пройден или не кончатся руки, блайнды и магазин остаются на игроке. Во время игры в правом верхнем углу отображается выбранный режим и стратегия.
 
